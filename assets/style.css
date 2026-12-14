@@ -1,0 +1,1058 @@
+    /* =====================================================================
+    Solid Waste Management System
+    Typography: Poppins for headings and Inter for body text.
+    ===================================================================== */
+
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap");
+
+    :root {
+        --ink: #17262b;
+        --ink-soft: #22363c;
+        --ink-line: #2f464d;
+        --paper: #edf0ea;
+        --paper-deep: #e1e7dd;
+        --surface: #ffffff;
+        --line: #d3dacd;
+        --text: #1b2a2e;
+        --muted: #5b6b6e;
+        --green: #1f7a4d;
+        --green-deep: #155a38;
+        --hivis: #f4c21b;
+        --hivis-deep: #b98e00;
+        --cone: #b83a2e;
+        --blue: #2a6aa0;
+
+        --radius: 6px;
+        --font-display: "Poppins", "Segoe UI", sans-serif;
+        --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+        margin: 0;
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--text);
+        background: var(--paper);
+    }
+
+    h1, h2, h3 { margin: 0; font-family: var(--font-display); }
+
+    a { color: var(--green-deep); }
+
+    :focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+    }
+
+    .sidebar :focus-visible { outline-color: var(--hivis); }
+
+    /* =====================================================================
+    TRUCK ILLUSTRATION
+    ===================================================================== */
+
+    .truck { display: block; width: 100%; height: auto; overflow: visible; }
+
+    .t-body { fill: var(--green); }
+    .t-cab { fill: var(--green-deep); }
+    .t-hopper { fill: var(--green-deep); }
+    .t-stripe { fill: var(--hivis); }
+    .t-window { fill: #cfe6ee; }
+    .t-light { fill: var(--hivis); }
+    .t-chassis { fill: #2b3c42; }
+    .t-tire { fill: #0e181b; }
+    .t-hub { fill: #c9d2cc; }
+    .t-spoke { fill: none; stroke: #0e181b; stroke-width: 2.4; stroke-linecap: round; }
+
+    .wheel { transform-box: fill-box; transform-origin: center; }
+
+    @keyframes wheel-spin { to { transform: rotate(360deg); } }
+    @keyframes truck-bob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
+
+    /* =====================================================================
+    PAGE LOADER: a truck driving along a filling road
+    ===================================================================== */
+
+    .page-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: var(--paper);
+        transition: opacity 0.25s ease;
+    }
+
+    .page-loader.is-done {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+    }
+
+    .loader-inner { width: min(440px, 80vw); text-align: center; }
+
+    .loader-track {
+        position: relative;
+        height: 12px;
+        margin-top: 64px;
+        border-radius: 99px;
+        background: var(--ink);
+    }
+
+    .loader-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0;
+        border-radius: inherit;
+        background: var(--hivis);
+        transition: width 0.3s ease-out;
+    }
+
+    .page-loader.is-running .loader-fill {
+        width: 88%;
+        transition: width 3s cubic-bezier(0.1, 0.7, 0.2, 1);
+    }
+
+    .page-loader.is-resume .loader-fill { width: 70%; transition: none; }
+
+    .page-loader.is-complete .loader-fill {
+        width: 100%;
+        transition: width 0.25s ease-out;
+    }
+
+    .loader-truck {
+        position: absolute;
+        right: -10px;
+        bottom: calc(100% - 2px);
+        width: 112px;
+    }
+
+    .loader-truck .truck { animation: truck-bob 0.45s ease-in-out infinite alternate; }
+    .loader-truck .wheel { animation: wheel-spin 0.5s linear infinite; }
+
+    .loader-text {
+        margin: 18px 0 0;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    /* =====================================================================
+    INLINE SPINNER (recycle arrow)
+    ===================================================================== */
+
+    .spinner {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        animation: wheel-spin 0.9s linear infinite;
+    }
+
+    /* =====================================================================
+    APP LAYOUT
+    ===================================================================== */
+
+    .app {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        min-height: 100vh;
+    }
+
+    /* ---- Sidebar ---- */
+
+    .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: linear-gradient(180deg, var(--green), var(--green-deep));
+        color: #e2f0e8;
+    }
+
+    .app.has-sidebar-drawer { display: block; }
+
+    .app.has-sidebar-drawer .sidebar {
+        position: fixed;
+        z-index: 901;
+        inset: 0 auto 0 0;
+        width: min(260px, 85vw);
+        height: 100vh;
+        transform: translateX(-100%);
+        transition: transform .22s ease;
+        box-shadow: 12px 0 32px rgba(15, 44, 29, .24);
+    }
+
+    .app.has-sidebar-drawer.sidebar-open .sidebar { transform: translateX(0); }
+
+    .sidebar-backdrop {
+        position: fixed;
+        z-index: 900;
+        inset: 0;
+        border: 0;
+        background: rgba(15, 30, 24, .48);
+        cursor: pointer;
+    }
+
+    .sidebar-backdrop[hidden], .sidebar-toggle[hidden] { display: none; }
+
+    .sidebar-toggle {
+        position: fixed;
+        z-index: 902;
+        top: 16px;
+        left: 16px;
+        display: grid;
+        width: 46px;
+        height: 46px;
+        place-items: center;
+        padding: 0;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 6px;
+        background: var(--green-deep);
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(15, 44, 29, .2);
+        transition: left .22s ease, background .15s ease;
+    }
+
+    .sidebar-toggle:hover { background: var(--green); }
+    .sidebar-toggle:focus-visible { outline-color: var(--hivis); }
+    .sidebar-toggle svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+    }
+    .sidebar-toggle .close-icon, .app.sidebar-open .sidebar-toggle .menu-icon { display: none; }
+    .app.sidebar-open .sidebar-toggle .close-icon { display: block; }
+    .app.sidebar-open .sidebar-toggle { left: calc(min(260px, 85vw) - 58px); }
+    .app.has-sidebar-drawer .main { padding-top: 82px; }
+
+    .brand {
+        padding: 28px 24px 22px;
+        border-bottom: 1px solid rgba(255,255,255,.2);
+    }
+
+    .brand-truck { width: 74px; margin-bottom: 14px; }
+
+    .sidebar .t-tire { fill: #0b1316; stroke: #7d958f; stroke-width: 1.6; }
+    .sidebar .t-chassis { fill: #7d958f; }
+    .sidebar .t-spoke { stroke: #7d958f; }
+
+    .brand h2 {
+        font-family: var(--font-display);
+        font-size: 34px;
+        line-height: 1;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    .brand p { margin: 6px 0 0; font-size: 13.5px; color: #c2ddce; }
+
+    .nav {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 18px 12px 24px;
+    }
+
+    .nav a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px 11px 18px;
+        border-radius: 4px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #c9d6d1;
+        text-decoration: none;
+        transition: background 0.15s, color 0.15s;
+    }
+
+    .nav a svg {
+        width: 19px;
+        height: 19px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .nav a:hover { background: rgba(255,255,255,.12); color: #fff; }
+
+    .nav a.active { background: rgba(255,255,255,.18); color: #fff; }
+
+    /* The active item is marked with a dashed centre-line, like road paint. */
+    .nav a.active::before {
+        content: "";
+        position: absolute;
+        left: 6px;
+        top: 8px;
+        bottom: 8px;
+        width: 4px;
+        background: repeating-linear-gradient(
+            to bottom,
+            var(--hivis) 0 9px,
+            transparent 9px 14px
+        );
+    }
+
+    .nav-logout { margin-top: auto; }
+
+    /* ---- Main column ---- */
+
+    .main { min-width: 0; padding: 36px 44px 64px; }
+
+    .page-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+        padding-bottom: 18px;
+        border-bottom: 2px solid var(--ink);
+    }
+
+    .page-header h1 {
+        font-family: var(--font-display);
+        font-size: 46px;
+        line-height: 1;
+        font-weight: 700;
+    }
+
+    .page-header p { margin: 8px 0 0; color: var(--muted); }
+
+    .who { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+    .who-name { font-weight: 600; }
+
+    /* ---- Panels ---- */
+
+    .panel {
+        margin-bottom: 24px;
+        padding: 24px 26px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+    }
+
+    .panel-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px 16px;
+        margin-bottom: 18px;
+    }
+
+    .panel-head h2 {
+        font-family: var(--font-display);
+        font-size: 28px;
+        line-height: 1.1;
+        font-weight: 600;
+    }
+
+    .panel-note { margin: 0; font-size: 14px; color: var(--muted); }
+
+    /* ---- Alerts ---- */
+
+    .alert {
+        margin-bottom: 18px;
+        padding: 12px 16px;
+        border-left: 5px solid;
+        border-radius: 4px;
+        font-size: 14.5px;
+        animation: alert-in 0.3s ease-out;
+    }
+
+    .alert-success { background: #e3f3ea; border-color: var(--green); color: #10492c; }
+    .alert-error { background: #f8e4e1; border-color: var(--cone); color: #7a2219; }
+    .alert-warning { background: #fbf1c9; border-color: var(--hivis-deep); color: #5c4700; }
+
+    @keyframes alert-in {
+        from { opacity: 0; transform: translateY(-6px); }
+        to { opacity: 1; transform: none; }
+    }
+
+    /* =====================================================================
+    BADGES
+    ===================================================================== */
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 11px;
+        border-radius: 99px;
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .badge-scheduled { background: #fbefc2; color: #6a5100; }
+    .badge-ongoing { background: #dcebf7; color: #1c527f; }
+    .badge-completed, .badge-active { background: #d6eee0; color: #14603a; }
+    .badge-cancelled { background: #f4dcd8; color: #8a2a1f; }
+    .badge-inactive { background: #e4e8e2; color: #4d5b5d; }
+    .badge-admin { background: var(--ink); color: #fff; }
+    .badge-staff { background: var(--paper-deep); color: var(--text); }
+
+    /* A pulsing dot marks runs that are happening right now. */
+    .badge-ongoing::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.35; transform: scale(0.7); }
+    }
+
+    /* =====================================================================
+    BUTTONS
+    ===================================================================== */
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 18px;
+        font: inherit;
+        font-size: 14.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1.5px solid transparent;
+        border-radius: 4px;
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-deep); }
+
+    .btn-ghost { background: transparent; color: var(--text); border-color: #b9c4bb; }
+    .btn-ghost:hover { border-color: var(--ink); }
+
+    .btn-danger { background: transparent; color: var(--cone); border-color: #e3b9b3; }
+    .btn-danger:hover { background: var(--cone); border-color: var(--cone); color: #fff; }
+
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+    .btn.is-loading { pointer-events: none; opacity: 0.75; }
+
+    /* =====================================================================
+    FORMS
+    ===================================================================== */
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 18px 22px;
+        margin-bottom: 20px;
+    }
+
+    .field > label,
+    .field-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="date"],
+    .field input[type="number"],
+    .field input[type="time"],
+    .field select {
+        width: 100%;
+        padding: 10px 12px;
+        font: inherit;
+        color: var(--text);
+        background: #fff;
+        border: 1.5px solid #b9c4bb;
+        border-radius: 4px;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus,
+    .field select:focus {
+        outline: none;
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(31, 122, 77, 0.22);
+    }
+
+    .field select option:disabled { color: #999; }
+
+    .field.is-muted { opacity: 0.5; }
+
+    .field-hint {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+        font-size: 12.5px;
+        color: var(--muted);
+    }
+
+    .field-hint .spinner { display: none; }
+    .field-hint.is-checking .spinner { display: inline-block; }
+
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 70px; }
+
+    .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        transform: translateY(-50%);
+        padding: 4px 8px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--green-deep);
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+
+    .form-note { margin: 16px 0 0; font-size: 13.5px; color: var(--muted); }
+
+    /* ---- Zones preview ---- */
+
+    .zones-preview {
+        margin-top: 10px;
+        padding: 12px 14px;
+        background: #f1f6f2;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+    }
+
+    .zones-preview strong { display: block; margin-bottom: 6px; font-size: 14px; }
+
+    .zone-message { font-size: 14px; color: var(--muted); }
+
+    .zone-tag {
+        display: inline-block;
+        margin: 3px 4px 3px 0;
+        padding: 4px 11px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--green-deep);
+        background: #d9eee1;
+        border-radius: 99px;
+    }
+
+    /* ---- Crew picker ---- */
+
+    .crew-field { margin-bottom: 22px; }
+
+    .crew-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 8px;
+    }
+
+    .crew-chip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        font-size: 14.5px;
+        cursor: pointer;
+        border: 1.5px solid var(--line);
+        border-radius: 4px;
+        transition: border-color 0.15s, background 0.15s;
+    }
+
+    .crew-chip input { accent-color: var(--green); width: 17px; height: 17px; }
+
+    .crew-chip:has(input:checked) { border-color: var(--green); background: #eaf5ee; }
+
+    .crew-chip.is-unavailable { opacity: 0.45; cursor: not-allowed; }
+
+    /* =====================================================================
+    TABLES
+    ===================================================================== */
+
+    .table-wrap { overflow-x: auto; }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+
+    .data-table th {
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: left;
+        white-space: nowrap;
+        color: var(--muted);
+        border-bottom: 2px solid var(--ink);
+    }
+
+    .data-table td {
+        padding: 13px 14px;
+        vertical-align: top;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .data-table tbody tr:hover { background: #f6f8f3; }
+
+    .data-table .nowrap { white-space: nowrap; }
+
+    .empty-row { padding: 36px 14px !important; text-align: center; color: var(--muted); }
+
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .row-actions form { margin: 0; }
+
+    .muted { color: var(--muted); }
+
+    /* =====================================================================
+    DASHBOARD
+    ===================================================================== */
+
+    .stat-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin-bottom: 24px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+    }
+
+    .stat { padding: 22px 26px; border-right: 1px solid var(--line); }
+    .stat:last-child { border-right: 0; }
+
+    .stat-value {
+        font-family: var(--font-display);
+        font-size: 48px;
+        line-height: 1;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value small { font-size: 20px; font-weight: 600; color: var(--muted); }
+
+    .stat-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        font-size: 14px;
+        color: var(--muted);
+    }
+
+    .stat-label::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--dot, var(--ink));
+    }
+
+    .dot-completed { --dot: var(--green); }
+    .dot-scheduled { --dot: var(--hivis); }
+
+    /* ---- Collection progress: a truck drives to the completion rate ---- */
+
+    .route-percent {
+        font-family: var(--font-display);
+        font-size: 40px;
+        line-height: 1;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .route-track {
+        position: relative;
+        height: 14px;
+        margin-top: 58px;
+        border-radius: 99px;
+        background: var(--ink);
+    }
+
+    .route-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: var(--p);
+        border-radius: inherit;
+        background: var(--hivis);
+        animation: fill-grow 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .route-truck {
+        position: absolute;
+        bottom: calc(100% - 3px);
+        left: var(--p);
+        width: 92px;
+        transform: translateX(calc(var(--p) * -1));
+        animation: truck-drive 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .route-truck .wheel { animation: wheel-spin 0.45s linear 4; }
+
+    @keyframes fill-grow { from { width: 0; } to { width: var(--p); } }
+
+    @keyframes truck-drive {
+        from { left: 0; transform: translateX(0); }
+        to { left: var(--p); transform: translateX(calc(var(--p) * -1)); }
+    }
+
+    /* ---- Activity log ---- */
+
+    .activity-list {
+        margin: 0;
+        padding: 0 0 0 18px;
+        list-style: none;
+        border-left: 2px solid var(--line);
+    }
+
+    .activity-list li { position: relative; padding: 0 0 16px 6px; }
+    .activity-list li:last-child { padding-bottom: 0; }
+
+    .activity-list li::before {
+        content: "";
+        position: absolute;
+        left: -25px;
+        top: 7px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 2.5px solid var(--green);
+    }
+
+    .activity-detail { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+    .activity-meta { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+    /* =====================================================================
+    MONITORING
+    ===================================================================== */
+
+    .weight-cell { display: flex; flex-direction: column; gap: 5px; min-width: 130px; }
+
+    .meter {
+        display: block;
+        height: 7px;
+        overflow: hidden;
+        background: #e3e8df;
+        border-radius: 99px;
+    }
+
+    .meter-fill {
+        display: block;
+        height: 100%;
+        width: var(--p);
+        background: var(--green);
+        border-radius: inherit;
+        animation: fill-grow 0.9s ease-out both;
+    }
+
+    .meter-fill.is-high { background: var(--hivis-deep); }
+
+    .meter-caption { font-size: 12px; color: var(--muted); }
+
+    .update-panel {
+        scroll-margin-top: 20px;
+        border-top: 4px solid var(--green);
+        animation: panel-in 0.25s ease-out;
+    }
+
+    @keyframes panel-in {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: none; }
+    }
+
+    /* =====================================================================
+    LOGIN — DELIVERY TRUCK WITH CARRIED LOGIN CARGO
+    ===================================================================== */
+
+    .login-page.login-delivery-page {
+        display: block;
+        min-height: 100vh;
+        overflow: hidden;
+        background: var(--paper-deep);
+    }
+
+    .login-delivery-stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        min-height: 100vh;
+        padding: clamp(30px, 5vh, 58px) 6vw 0;
+        overflow: hidden;
+        background:
+            radial-gradient(ellipse at 78% 25%, rgba(255,255,255,.72), transparent 38%),
+            transparent;
+    }
+
+    .login-intro { position: relative; z-index: 1; max-width: 650px; }
+    .login-eyebrow {
+        margin: 0 0 12px;
+        color: var(--green-deep);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .18em;
+    }
+    .login-stage h1 {
+        max-width: 12ch;
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(38px, 5vw, 68px);
+        line-height: .98;
+        font-weight: 700;
+    }
+    .login-description {
+        max-width: 46ch;
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.55;
+    }
+
+    .delivery-scene {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    /* The form is the cargo: it rides in above the truck's rear container. */
+    .delivery-cargo {
+        position: absolute;
+        z-index: 3;
+        left: calc(50% - 310px);
+        bottom: clamp(190px, 22vh, 235px);
+        width: min(390px, 39vw);
+        pointer-events: auto;
+        animation: cargo-arrive 2.35s cubic-bezier(.18,.72,.2,1) both;
+        transform-origin: 75% 100%;
+        will-change: transform, opacity;
+    }
+    
+
+    .login-panel {
+        display: block;
+        width: 530px;
+        margin: 120px auto 0;
+        animation: login-panel 2.6s cubic-bezier(.2,.7,.2,1) both;
+        padding: 28px 30px 24px;
+        background: var(--surface);
+        border: 1px solid rgba(23,38,43,.14);
+        border-top: 7px solid var(--green);
+        border-radius: 7px;
+        box-shadow: 0 18px 42px rgba(23,38,43,.18), 0 4px 10px rgba(23,38,43,.08);
+    }
+    .login-form { width: 100%; max-width: none; }
+    .cargo-label {
+        margin: 0 0 9px;
+        color: var(--green-deep);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .16em;
+    }
+    .login-form h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(27px, 2.5vw, 34px);
+        line-height: 1.1;
+        font-weight: 700;
+    }
+    .login-subtitle { margin: 7px 0 20px; color: var(--muted); font-size: 13px; }
+    .login-form .field { margin-bottom: 14px; }
+    .login-form .btn { width: 100%; padding: 12px 18px; font-size: 15px; }
+    .login-footer { margin: 18px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+
+    .login-road {
+        position: absolute;
+        right: -4vw;
+        bottom: 0;
+        left: -4vw;
+        height: 90px;
+        background: var(--ink);
+        pointer-events: none;
+    }
+    .login-road::before {
+        content: "";
+        position: absolute;
+        top: 27px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--hivis) 0 42px, transparent 42px) 0 0 / 84px 4px repeat-x;
+        animation: road-slide 2.6s linear both;
+    }
+    .login-truck {
+        position: absolute;
+        z-index: 2;
+        left: calc(50% - 330px);
+        bottom: 52px;
+        width: min(650px, 67vw);
+        animation: truck-park 2.6s cubic-bezier(.2,.7,.2,1) both;
+        transform-origin: center bottom;
+        will-change: transform;
+    }
+    .login-truck .wheel { animation: wheel-spin .5s linear 5; }
+
+    @keyframes login-panel {
+        from { transform: translateX(-150%); }
+        100% { transform: translateX(10px); }
+        to { transform: translateX(-50px); }
+    }
+
+    @keyframes truck-park {
+        from { transform: translateX(-150%); }
+        100% { transform: translateX(10px); }
+        to { transform: translateX(72%); }
+    }
+    @keyframes cargo-arrive {
+        0% { opacity: 0; transform: translate(-150%, 32px) rotate(-2deg); }
+        68% { opacity: 1; transform: translate(10px, -3px) rotate(.5deg); }
+        84% { opacity: 1; transform: translate(-3px, 1px) rotate(-.15deg); }
+        100% { opacity: 1; transform: translate(0, 0) rotate(0); }
+    }
+    @keyframes road-slide {
+        from { background-position: 0 0; }
+        to { background-position: -420px 0; }
+    }
+
+    @media (max-width: 900px) {
+        .login-delivery-stage { min-height: 920px; padding: 34px 24px 0; }
+        .login-intro { max-width: 560px; }
+        .login-stage h1 { max-width: 13ch; font-size: clamp(38px, 8vw, 58px); }
+        .login-description { max-width: 42ch; }
+        .delivery-cargo {
+            left: 50%;
+            bottom: 190px;
+            width: min(390px, calc(100vw - 42px));
+            transform: translateX(-50%);
+            animation-name: cargo-arrive-mobile;
+        }
+        .login-truck { left: 50%; width: min(560px, 94vw); transform: translateX(-50%); animation-name: truck-park-mobile; }
+        .login-road { height: 70px; }
+    }
+
+    @keyframes cargo-arrive-mobile {
+        0% { opacity: 0; transform: translate(-50%, 90px) scale(.96); }
+        70% { opacity: 1; transform: translate(-50%, -5px) scale(1.01); }
+        100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    @keyframes truck-park-mobile {
+        from { transform: translate(-50%, 0) translateX(-150%); }
+        to { transform: translate(-50%, 0) translateX(0); }
+    }
+
+    @media (max-width: 520px) {
+        .login-delivery-stage { min-height: 900px; padding: 28px 18px 0; }
+        .login-eyebrow { font-size: 10px; }
+        .login-stage h1 { font-size: 39px; }
+        .login-description { font-size: 13px; }
+        .delivery-cargo { bottom: 165px; width: calc(100vw - 32px); }
+        .login-panel { padding: 23px 20px 20px; }
+        .login-form h2 { font-size: 29px; }
+        .login-truck { bottom: 43px; width: 105vw; }
+        .login-road { height: 62px; }
+    }
+
+    /* =====================================================================
+    ACCESS DENIED
+    ===================================================================== */
+
+    .denied-page { display: grid; place-items: center; min-height: 100vh; padding: 24px; }
+
+    .denied {
+        width: 100%;
+        max-width: 500px;
+        padding: 40px 32px;
+        text-align: center;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-top: 6px solid var(--cone);
+        border-radius: var(--radius);
+    }
+
+    .denied h1 { margin-bottom: 14px; font-family: var(--font-display); font-size: 40px; color: var(--cone); }
+    .denied p { margin: 0 0 26px; color: var(--muted); }
+
+    /* =====================================================================
+    RESPONSIVE
+    ===================================================================== */
+
+    @media (max-width: 900px) {
+        .app { display: block; }
+
+        .sidebar { position: static; height: auto; padding-top: 14px; }
+
+        .brand { padding: 0 18px 12px; border-bottom: 0; }
+        .brand-truck { display: none; }
+        .brand h2 { font-size: 28px; }
+
+        .nav { flex: none; gap: 4px; padding: 0 12px 12px; }
+        .nav a { flex: none; padding: 10px 14px 10px 18px; }
+        .nav a.active::before { left: 6px; right: auto; top: 8px; bottom: 8px; width: 4px; height: auto; background: repeating-linear-gradient(to bottom, var(--hivis) 0 9px, transparent 9px 14px); }
+        .nav-logout { margin-top: 8px; }
+
+        .main { padding: 24px 16px 48px; }
+        .page-header { flex-direction: column; align-items: flex-start; }
+        .page-header h1 { font-size: 36px; }
+        .panel { padding: 20px 16px; }
+
+        .stat-row { grid-template-columns: repeat(2, 1fr); }
+        .stat:nth-child(2) { border-right: 0; }
+        .stat:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+
+        .login-page { grid-template-columns: 1fr; }
+        .login-stage { padding: 40px 24px 0; }
+        .login-stage p { display: none; }
+        .login-road { margin: 0 -24px; height: 120px; }
+        .login-truck { width: min(220px, 60%); }
+        .login-panel { padding: 36px 20px 48px; }
+    }
+
+    @media (max-width: 520px) {
+        .stat { padding: 18px 16px; }
+        .stat-value { font-size: 38px; }
+    }
+
+    /* =====================================================================
+    REDUCED MOTION
+    ===================================================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+
+        .page-loader.is-running .loader-fill { width: 60%; }
+        .delivery-cargo, .login-truck { animation: none; opacity: 1; transform: none; }
+    }
+
+    .login-page.login-delivery-page {
+    background-image: url("images/green_bg.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+}
