@@ -1,14 +1,18 @@
 
 <?php
 
-$host = "localhost";
-$dbname = "solid_waste_db";
-$username = "root";
-$password = "";
+$host = getenv("DB_HOST") ?: getenv("MYSQLHOST") ?: "localhost";
+$port = getenv("DB_PORT") ?: getenv("MYSQLPORT") ?: "3306";
+$dbname = getenv("DB_NAME") ?: getenv("MYSQLDATABASE") ?: "solid_waste_db";
+$username = getenv("DB_USER") ?: getenv("MYSQLUSER") ?: "root";
+$password = getenv("DB_PASSWORD");
+if ($password === false) {
+    $password = getenv("MYSQLPASSWORD") ?: "";
+}
 
 try {
     $pdo = new PDO(
-        "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
+        "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4",
         $username,
         $password
     );
@@ -17,7 +21,9 @@ try {
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-    die("Database connection failed: " . $e->getMessage());
+    error_log("Database connection failed: " . $e->getMessage());
+    http_response_code(500);
+    die("Database connection failed.");
 }
 
 ?>
